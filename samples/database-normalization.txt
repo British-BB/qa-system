@@ -1,0 +1,36 @@
+Database Normalization
+======================
+
+Database normalization is the process of organizing the columns and tables of a relational database in order to reduce data redundancy and improve data integrity. 数据库规范化（normalization）通过调整关系模式来减少数据冗余并避免插入、删除和更新异常。
+
+1. Functional Dependencies
+
+A functional dependency X -> Y means that whenever two tuples agree on the attribute set X they must also agree on the attribute set Y. For example, StudentId -> StudentName. An attribute that appears on the left-hand side of a dependency is a determinant. A primary key is a minimal set of attributes that determines every other attribute in the relation.
+
+2. First Normal Form (1NF)
+
+A relation is in first normal form when every attribute contains only atomic values and no repeating groups. Storing several phone numbers in one column, such as "13800138000, 13900139000", violates 1NF. First normal form requires that each cell hold a single value and that each row be uniquely identifiable.
+
+3. Second Normal Form (2NF)
+
+A relation is in second normal form when it is in 1NF and every non-key attribute depends on the whole primary key, not on part of it. Partial dependencies appear when the primary key is composite. Consider an enrollment relation (StudentId, CourseId, StudentName, Grade) where the key is (StudentId, CourseId). StudentName depends only on StudentId, which is a partial dependency. To reach 2NF, move StudentName into a Student table keyed by StudentId. 第二范式要求非主属性完全依赖于码，不能存在部分函数依赖。当主码是复合属性时，最容易出现部分依赖。
+
+4. Third Normal Form (3NF)
+
+A relation is in third normal form when it is in 2NF and no non-key attribute depends transitively on the key. A transitive dependency means that a non-key attribute determines another non-key attribute. For example, in Employee(EmployeeId, DepartmentId, DepartmentName), DepartmentName depends on DepartmentId, and DepartmentId depends on EmployeeId, so DepartmentName depends transitively on the key. To reach 3NF, move the department attributes into a separate Department table. 第三范式要求非主属性不传递依赖于码，即非主属性之间不能相互决定。3NF 必然满足 2NF，但满足 2NF 不一定满足 3NF。
+
+5. Boyce-Codd Normal Form (BCNF)
+
+A relation is in BCNF when it is in 3NF and every determinant is a candidate key. BCNF is slightly stronger than 3NF and removes certain anomalies that 3NF allows in relations with multiple overlapping candidate keys. BCNF decomposition is always possible but may occasionally lose a dependency; in such cases 3NF is often accepted as a practical compromise.
+
+6. Denormalization and Indexes
+
+Normalization reduces redundancy, but reporting queries sometimes need many joins. Denormalization deliberately adds redundant data to speed up reads at the cost of extra storage and more complex updates. A B+ tree index is a separate data structure that speeds up lookups and range queries without changing the logical schema. An index is not normalization; it is a physical design decision. 反规范化是有意引入冗余以提高查询性能，但它会增加更新代价。索引是物理设计手段，与范式无关。
+
+7. ACID Properties
+
+A transaction is a logical unit of work that must satisfy the ACID properties. Atomicity means all operations succeed or none do; consistency means the database moves from one valid state to another; isolation means concurrent transactions do not interfere; durability means committed changes survive failures. 事务的 ACID 特性包括原子性、一致性、隔离性和持久性。
+
+8. Normalization Summary
+
+1NF removes repeating groups, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a candidate key. Higher normal forms reduce redundancy but may increase the number of joins, so the designer chooses the level that balances integrity and performance.
