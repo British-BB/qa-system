@@ -1,0 +1,64 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campus-qa
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_qa?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Dhaka
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  upload-dir: ./uploads
+  # Convenience endpoint POST /api/dev/index-samples (profile "demo") reads this folder.
+  samples-dir: ../samples
+
+jwt:
+  # Override with the JWT_SECRET environment variable in production. Must be at least 32 bytes.
+  secret: ${JWT_SECRET:campus-qa-demo-secret-key-change-me-in-production-0123456789}
+  expiry-hours: 12
+
+qa:
+  answer:
+    # extractive (default, no API key required) or llm (requires qa.llm.enabled=true)
+    mode: extractive
+  llm:
+    enabled: false
+    base-url: ${QA_LLM_BASE_URL:https://api.openai.com/v1}
+    api-key: ${QA_LLM_API_KEY:}
+    model: ${QA_LLM_MODEL:gpt-4o-mini}
+    timeout-seconds: 20
+  retrieval:
+    candidate-limit: 50
+    like-limit: 20
+    top-k: 5
+    min-score: 0.15
+    proximity-window: 200
+  chunking:
+    target: 600
+    max: 900
+    overlap: 120
+    min: 40
+    max-chunks: 3000
+
+logging:
+  level:
+    root: INFO
+    com.campus.qa: INFO

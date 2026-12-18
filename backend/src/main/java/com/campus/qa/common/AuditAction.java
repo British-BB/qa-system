@@ -1,0 +1,6 @@
+package com.campus.qa.common;
+
+public enum AuditAction {
+    CREATE, UPDATE, DELETE, STATUS, VISIBILITY, PASSWORD_RESET, PASSWORD_CHANGE,
+    UPLOAD, REINDEX, INDEXED, INDEX_FAILED, FEEDBACK
+}
