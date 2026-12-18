@@ -1,0 +1,132 @@
+:root {
+  --el-color-primary: #3b6fb6;
+  --el-color-primary-light-3: #6d94cc;
+  --el-color-primary-light-5: #9db7dd;
+  --el-color-primary-light-7: #c8d8ee;
+  --el-color-primary-light-8: #dbe5f5;
+  --el-color-primary-light-9: #edf3fb;
+  --el-color-primary-dark-2: #2f5a94;
+  --qa-ink: #1f2d3d;
+  --qa-muted: #6b7a90;
+  --qa-border: #e3eaf3;
+  --qa-bg: #f4f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--qa-ink);
+  background: var(--qa-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.page-subtitle {
+  margin: 6px 0 0;
+  color: var(--qa-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.surface {
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04);
+}
+
+.panel {
+  padding: 18px 20px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.filter-row .el-input,
+.filter-row .el-select {
+  width: 200px;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.pagination-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.muted {
+  color: var(--qa-muted);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+.character-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--qa-muted);
+  margin-top: 4px;
+}
+
+.parse-error {
+  color: #c45656;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+  max-width: 260px;
+  word-break: break-word;
+}
+
+.el-card {
+  border-radius: 12px;
+}
+
+.el-table th.el-table__cell {
+  background: #f7f9fc;
+  color: #4b5b70;
+  font-weight: 600;
+}
