@@ -1,0 +1,22 @@
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime uploads (sample files live in samples/ instead)
+backend/uploads/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local env overrides
+backend/.env
+.venv/
