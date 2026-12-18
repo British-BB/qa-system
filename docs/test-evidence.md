@@ -35,6 +35,18 @@ vite v5.4.21 building for production...
 The production bundle is emitted to `frontend/dist/`. `frontend/node_modules` and
 `backend/target` are git-ignored.
 
+**Clean-clone check.** The committed repository (8 commits at the time of the check, 182 tracked
+files) was cloned with JGit to a separate folder outside the working tree. In that clone:
+
+```text
+cd backend  && mvn -B -ntp -q -DskipTests compile       -> exit 0
+cd frontend && npm ci --ignore-scripts                 -> added 82 packages in 22s
+cd frontend && npm run build                           -> ✓ built in 8.50s
+```
+
+The clone had no modified or untracked files before the build; build output is ignored by
+`.gitignore`.
+
 ## 2. SQL scripts are repeatable
 
 `01_schema.sql` followed by `02_seed.sql` was executed twice in a row on the same MySQL instance:
