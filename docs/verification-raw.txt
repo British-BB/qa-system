@@ -1,0 +1,183 @@
+﻿===== AUTH AND ACCESS =====
+no token /api/courses -> 401 Please log in to continue.
+wrong password -> 401 Invalid username or password.
+tokens acquired: admin=True instructor1=True instructor2=True student1=True student2=True
+student GET /api/users -> 403 You do not have permission to perform this action.
+instructor GET /api/users -> 403 You do not have permission to perform this action.
+student upload -> 403 You do not have permission to perform this action.
+admin disable self -> 400 You cannot disable your own account.
+
+===== INDEX SAMPLES =====
+index-samples -> 200
+total=5 duplicated=0 skipped=0
+docs total=5
+doc id=5 title=operating-system-scheduling type=md status=INDEXED pages=0 chunks=9 parseError=
+doc id=4 title=operating-system-scheduling-guide type=pdf status=INDEXED pages=3 chunks=12 parseError=
+doc id=3 title=database-normalization type=txt status=INDEXED pages=0 chunks=8 parseError=
+doc id=2 title=database-normalization-notes type=docx status=INDEXED pages=0 chunks=11 parseError=
+doc id=1 title=data-structures-stack type=md status=INDEXED pages=0 chunks=11 parseError=
+PDF chunk pages = 1,2,3 (chunk count 12)
+page 3 chunk #10 chars=579 text=9. Algorithm Summary | Algorithm Preemptive Strength Weakness | FCFS No Simple, arrival-order Convoy effect, poor | fair response time | SJF Optiona
+MD chunks with leftover markdown markers = 0 / 11
+MD heading path sample = Data Structures: Stacks and Queues
+
+===== FAQ ANSWERS =====
+FAQ exact -> status=200 source=FAQ matchType=EXACT faqId=8 passages=0 logId=1
+FAQ exact answer head = ACID describes the four properties of a reliable transaction: Atomicity (all or nothing), Consistency (the dat
+FAQ keyword -> status=200 source=FAQ matchType=KEYWORD faqId=2 logId=2
+
+===== PASSAGE ANSWERS =====
+round robin question -> status=200 source=EXTRACTIVE passages=5 logId=3
+  passage doc=operating-system-scheduling-guide page=2 heading= score=0.8799 snippet=<em>quantum</em>, and then moves it to the tail of the queue if it is still ready. <em>Round</em> <em>robin</em> is preemptive
+and
+  passage doc=operating-system-scheduling page= heading=Operating System Scheduling / 5. Round Robin (RR) score=0.85 snippet=<em>Round</em> <em>robin</em> assigns each process a fixed <em>time</em> <em>quantum</em> and <em>switch</em>es when the <em>quant
+  passage doc=operating-system-scheduling page= heading=Operating System Scheduling / 5. Round Robin (RR) score=0.7598 snippet=large, <em>round</em> <em>robin</em> degenerates into FCFS. 轮转调度（<em>round</em> <em>robin</em>）为每个进程分配固定的时间片，时间片用完就切换到就绪队列的下一个进程。时
+  passage doc=operating-system-scheduling-guide page=2 heading= score=0.7053 snippet=produces many <em>context</em> <em>switch</em>es but the short processes finish quickly, giving a much better
+average response <em
+  passage doc=operating-system-scheduling-guide page=2 heading= score=0.6733 snippet=…F can be preemptive (Shortest Remaining <em>Time</em> First) or non-preemptive. Starvation is possible for long
+jobs when a strea
+Chinese question -> status=200 source=EXTRACTIVE passages=5 logId=4
+  passage doc=operating-system-scheduling-guide page=1 score=0.8125 snippet=…fairness, throughput and response time. <em>进程调度</em>（CPU scheduling）决定就绪队列中的哪个<em>进程</em>获得
+处理器；当多个<em>进程</e
+  passage doc=operating-system-scheduling page= score=0.8125 snippet=…s next on the processor. Because many processes compete for a small number of CPU cores, a good scheduler mus
+  passage doc=operating-system-scheduling-guide page=2 score=0.7391 snippet=…in advance. 多级反馈队列（MLFQ）设置
+多个不同优先级的就绪队列，<em>进程</em>用完时间片后降级，从而让交互式短作业优先完成。
+8. <em>进程</em>与线程
+<em>进程</em>（proc
+  passage doc=operating-system-scheduling page= score=0.7094 snippet=<em>进程</em>（process）是操作系统进行资源分配的基本单位，拥有独立的地址空间、打开的文件和<em>进程</em>控制块。线程（thread）是 CPU <em>调度</em>的基本单位，同一<em>进程<
+  passage doc=data-structures-stack page= score=0.6594 snippet=…bracket matching |
+| Queue | FIFO | enqueue at rear | dequeue at front | scheduling, BFS, buffers |
+
+| 数据结构 |
+Mixed question -> status=200 source=EXTRACTIVE passages=5 logId=5
+  passage doc=operating-system-scheduling page= score=0.9667
+  passage doc=operating-system-scheduling page= score=0.9263
+  passage doc=operating-system-scheduling-guide page=2 score=0.8478
+  passage doc=operating-system-scheduling-guide page=1 score=0.7502
+  passage doc=operating-system-scheduling-guide page=2 score=0.6524
+garbage question -> status=200 source=NONE passages=0 answer=No matching passage was found in the course materials. Try different keywords.
+1-character question -> status=400 msg=Question must be between 2 and 200 characters.
+300-character question -> status=400 msg=Question must be between 2 and 200 characters.
+XSS question -> status=200 source=EXTRACTIVE rawScriptInResponse=False hasEm=True
+
+===== HISTORY / FEEDBACK / ACCESS =====
+other student's log detail -> 403 You can only view your own query history.
+own log detail -> 200 passages=5 source=EXTRACTIVE
+admin viewing student log -> 200
+feedback -> 200
+feedback stored -> UP
+feedback on other's log -> 403 You can only give feedback on your own questions.
+student1 history total=7 first answerSource=EXTRACTIVE
+chunk drawer endpoint -> 200 title=operating-system-scheduling-guide chars=575
+===== DOCUMENT RBAC =====
+instructor1 document list total=3 (expected 3)
+instructor2 document list total=2 (expected 2)
+instructor1 reads instructor2 PUBLIC doc metadata -> 200
+instructor1 reindex instructor2 doc -> 403 You can only manage documents you uploaded.
+instructor1 delete instructor2 doc -> 403 You can only manage documents you uploaded.
+instructor1 chunks of instructor2 doc -> 403 You can only manage documents you uploaded.
+instructor1 uploads to instructor2 course -> 403 You can only upload materials to courses you own.
+
+===== FILE STREAMING HEADERS =====
+PDF file headers:
+HTTP/1.1 200 
+Content-Disposition: inline; filename="=?UTF-8?Q?operating-system-scheduling-guide.pdf?="; filename*=UTF-8''operating-system-scheduling-guide.pdf
+Content-Type: application/pdf
+Content-Length: 192717
+DOCX file headers:
+HTTP/1.1 200 
+Content-Disposition: attachment; filename="=?UTF-8?Q?database-normalization-notes.docx?="; filename*=UTF-8''database-normalization-notes.docx
+Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+file without token -> HTTP 401
+
+===== UPLOAD VALIDATION AND DUPLICATES =====
+duplicate upload -> 200 duplicated=True documentId=1 title=data-structures-stack
+.doc upload -> 400 Only PDF, DOCX, TXT and Markdown files are supported
+.zip upload -> 400 Only PDF, DOCX, TXT and Markdown files are supported
+empty .txt upload -> 400 The uploaded file is empty.
+25 MB upload -> 413 File is too large. The maximum size is 20 MB.
+
+===== SCANNED PDF =====
+scanned pdf upload -> 200 docId=6 status=PARSING
+scanned pdf final status=FAILED parseError=No extractable text (the PDF is probably scanned) chunks=0
+
+===== DOCX HEADING PATH / TABLE FLATTENING =====
+DOCX heading paths:
+  1. Why Normalize a Database?
+  2. First Normal Form (1NF)
+  3. Second Normal Form (2NF)
+  4. Third Normal Form (3NF)
+Table flattened text sample: Normal form | Condition | Removes / 1NF | Atomic values, no repeating groups | Multi-valued cells / 2NF | 1NF + no partial dependency | Partial dependencies on part of a composite key / 
+
+===== DELETE DOCUMENT REMOVES CITATIONS =====
+zephyrology upload -> 200 docId=7
+zephyrology indexed status=INDEXED chunks=3
+ask zephyrology before delete -> source=EXTRACTIVE passages=3 titles=Zephyrology Primer; Zephyrology Primer; Zephyrology Primer
+delete zephyrology -> 200
+ask zephyrology after delete -> source=NONE passages=0 titles=
+deleted document metadata -> 404 Document not found.
+
+===== PRIVATE VISIBILITY =====
+private upload -> 200 docId=8
+private doc indexed status=INDEXED visibility=PRIVATE
+student asks private term -> source=NONE passages=0
+uploader asks private term -> source=EXTRACTIVE passages=2 titles=Private Calibration Notes; Private Calibration Notes
+other instructor asks private term -> source=NONE passages=0
+other instructor file of private doc -> HTTP 403
+other instructor metadata of private doc -> 403 You do not have access to this private document.
+make private doc public -> 200 visibility=PUBLIC
+student asks after publish -> source=EXTRACTIVE passages=2 titles=Private Calibration Notes; Private Calibration Notes
+delete private doc -> 200
+
+===== REINDEX =====
+reindex pdf -> 200 status=PARSING
+reindex result status=INDEXED chunks before=12 after=12 pages=3
+
+===== COURSE RULES =====
+delete course with documents -> 400 This course still has 4 document(s). Delete or move them before deleting the course.
+create course CS401 -> 200 id=3 owner=Dr. Zhang Wei
+update course -> 200 name=CS401 Computer Networks (Updated) status=INACTIVE
+delete empty course -> 200 success
+student course list count=2 names=CS204 Data Structures & Operating Systems; CS301 Database Systems
+
+===== 200-PAGE PDF DOES NOT BLOCK THE HTTP THREAD =====
+200-page upload -> HTTP 200 elapsedMs=129 returnedStatus=PARSING docId=9
+200-page final status=INDEXED pages=200 chunks=802
+delete 200-page test doc -> 200
+===== FAQ MANAGEMENT =====
+admin FAQ list -> 200 total=8
+  faq id=8 course=CS301 Database Systems hits=1 status=ACTIVE question=What is ACID?
+  faq id=2 course=CS204 Data Structures & Operating Systems hits=1 status=ACTIVE question=What are the main CPU scheduling algorithms?
+student FAQ list -> 403 You do not have permission to perform this action.
+instructor1 FAQ list course 1 -> 200 total=4
+instructor1 FAQ list of instructor2 course -> 403 You can only view FAQs for courses you own.
+instructor1 create FAQ -> 200 id=9 question=What is a context switch?
+instructor1 update FAQ -> 200 status=DISABLED keywords=context switch, context-switch, 上下文切换, overhead
+instructor1 delete FAQ -> 200
+instructor1 create FAQ in other course -> 403 You can only manage FAQs for courses you own.
+
+===== STATISTICS =====
+admin overview -> 200 totalQuestions=13 totalDocuments=6 indexed=5 pending=0 failed=1 chunks=51
+  noResultRate=0.3077 faqHitRate=0.1538 medianLatencyMs=8 sources=FAQ:2, EXTRACTIVE:7, NONE:4
+  documentsByStatus=UPLOADED:0, PARSING:0, INDEXED:5, FAILED:1
+  questionsByDay=2026-12-17:13
+  topQuestions=9 first=What is quuxification? x4 logId=10
+  topDocuments=2 first=operating-system-scheduling x6
+instructor1 overview -> 200 totalQuestions=11 totalDocuments=4 chunks=32
+instructor1 overview of other course -> 403 You can only view statistics for your own courses.
+admin overview course 1 -> 200 totalQuestions=11 totalDocuments=4
+invalid date -> 400 Invalid 'from' date. Use the yyyy-MM-dd format.
+from after to -> 400 'from' must not be after 'to'.
+valid date range -> 200 totalQuestions=13
+admin stats query detail log 3 -> 200 passages=2
+instructor1 stats query detail log 3 (own course) -> 200 passages=2
+instructor2 stats query detail log 3 (other course) -> 403 You can only view query details for your own courses.
+instructor1 stats query detail log 1 (no course filter, FAQ) -> 403 You can only view query details for your own courses.
+student stats query detail -> 403 You do not have permission to perform this action.
+
+===== EXCEL EXPORT =====
+admin export -> HTTP 200 bytes=7501
+student export -> 403 You do not have permission to perform this action.
+export headers:
+Content-Disposition: attachment; filename="=?UTF-8?Q?qa-queries-20261217-232104.xlsx?="; filename*=UTF-8''qa-queries-20261217-232104.xlsx
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8

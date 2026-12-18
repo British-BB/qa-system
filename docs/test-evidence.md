@@ -13,7 +13,8 @@ Environment used for these runs:
 | Browser (UI checks) | Google Chrome, headless via Playwright |
 
 The local toolchain (JDK, Maven, MySQL, Playwright) was installed under a throw-away `.tools/`
-folder outside the repository, so no binaries are committed.
+folder outside the repository, so no binaries are committed. The raw output of the API verification
+script is included as [`verification-raw.txt`](verification-raw.txt).
 
 ## 1. Build
 
