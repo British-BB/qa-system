@@ -54,6 +54,10 @@
           <div class="stat-label">FAQ hit rate</div>
         </div>
         <div class="surface stat-card">
+          <div class="stat-value danger">{{ stats.lowSatisfactionCount }}</div>
+          <div class="stat-label">Not-helpful ratings · {{ formatPercent(stats.lowSatisfactionRate) }}</div>
+        </div>
+        <div class="surface stat-card">
           <div class="stat-value">{{ stats.medianLatencyMs }} ms</div>
           <div class="stat-label">Median latency</div>
         </div>

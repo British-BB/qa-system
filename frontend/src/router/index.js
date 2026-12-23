@@ -44,6 +44,12 @@ const routes = [
         meta: { title: 'FAQs', roles: ['INSTRUCTOR', 'ADMIN'] }
       },
       {
+        path: 'low-satisfaction',
+        name: 'low-satisfaction',
+        component: () => import('../views/LowSatisfaction.vue'),
+        meta: { title: 'Low-satisfaction questions', roles: ['INSTRUCTOR', 'ADMIN'] }
+      },
+      {
         path: 'documents',
         name: 'documents',
         component: () => import('../views/Documents.vue'),

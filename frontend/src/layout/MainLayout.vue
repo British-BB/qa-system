@@ -93,6 +93,7 @@ const menuItems = computed(() => {
     items.push(
       { path: '/materials', label: 'My materials', icon: 'FolderOpened' },
       { path: '/faqs', label: 'FAQs', icon: 'Collection' },
+      { path: '/low-satisfaction', label: 'Low-satisfaction', icon: 'Warning' },
       { path: '/stats', label: 'Statistics', icon: 'DataLine' }
     )
   }
@@ -102,6 +103,7 @@ const menuItems = computed(() => {
       { path: '/users', label: 'Users', icon: 'User' },
       { path: '/documents', label: 'Documents', icon: 'DocumentCopy' },
       { path: '/faqs', label: 'FAQs', icon: 'Collection' },
+      { path: '/low-satisfaction', label: 'Low-satisfaction', icon: 'Warning' },
       { path: '/stats', label: 'Statistics', icon: 'DataLine' }
     )
   }

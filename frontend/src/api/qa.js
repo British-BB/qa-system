@@ -16,6 +16,10 @@ export function sendFeedback(logId, helpful) {
   return request.post(`/qa/${logId}/feedback`, { helpful })
 }
 
+export function getLowSatisfaction(params) {
+  return request.get('/qa/low-satisfaction', { params })
+}
+
 export function getChunk(chunkId) {
   return request.get(`/qa/chunks/${chunkId}`)
 }

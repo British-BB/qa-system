@@ -14,6 +14,7 @@
         <span class="faq-type">
           {{ result.faq.matchType === 'EXACT' ? 'exact question match' : 'keyword match' }}
         </span>
+        <span v-if="result.faq.courseName" class="faq-type">· {{ result.faq.courseName }}</span>
       </div>
       <div class="faq-question">{{ result.faq.question }}</div>
     </div>
@@ -241,6 +242,7 @@ async function openChunk(passage) {
 }
 
 .faq-type {
+  margin-left: 8px;
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;

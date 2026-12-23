@@ -22,13 +22,21 @@
         @keydown.enter="onEnter"
       />
       <div class="ask-row">
-        <el-select v-model="courseId" placeholder="All courses" clearable class="course-select">
+        <el-select v-model="courseId" placeholder="All courses (whole repository)" clearable class="course-select">
           <el-option v-for="course in courses" :key="course.id" :label="course.name" :value="course.id" />
         </el-select>
         <span class="ask-hint">Enter to ask · Shift + Enter for a new line</span>
         <el-button type="primary" :loading="loading" class="ask-button" @click="submit">
           {{ loading ? 'Searching…' : 'Ask' }}
         </el-button>
+      </div>
+      <div class="scope-note" :class="{ 'scope-note-active': selectedCourse }">
+        <el-icon><Filter /></el-icon>
+        <span v-if="selectedCourse">
+          Searching only in <strong>{{ selectedCourse.name }}</strong> — documents and FAQs from other
+          courses are excluded.
+        </span>
+        <span v-else>Searching all active courses and their FAQs.</span>
       </div>
 
       <div class="suggestions">
@@ -72,7 +80,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import AnswerResult from '../components/AnswerResult.vue'
@@ -87,6 +95,7 @@ const courses = ref([])
 const loading = ref(false)
 const result = ref(null)
 const error = ref('')
+const selectedCourse = computed(() => courses.value.find((course) => course.id === courseId.value) || null)
 
 const suggestions = [
   'What is the difference between a process and a thread?',
@@ -170,6 +179,20 @@ async function submit() {
   font-size: 12px;
   color: var(--qa-muted);
   flex: 1;
+}
+
+.scope-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--qa-muted);
+}
+
+.scope-note-active {
+  color: #7a5a12;
 }
 
 .ask-button {
