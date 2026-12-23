@@ -290,6 +290,12 @@ Any authenticated role. Body:
 `courseId` is optional (omit or `null` to search all active courses). `question` must be 2–200
 characters after trimming; otherwise HTTP 400.
 
+**CR-5B course scope:** when `courseId` is supplied it must exist and be `ACTIVE`. Both the FAQ
+match and the passage retrieval SQL receive that `course_id` condition, so a scoped question can only
+return that course's active FAQs and documents. Passages belonging to another course are never
+returned, and a FAQ from another course cannot be matched. The UI mirrors this with a visible scope
+note under the course selector.
+
 **FAQ hit** (`answerSource=FAQ`, no passages):
 
 ```json
@@ -364,6 +370,35 @@ longer contains it.
 Owner only. Body: `{ "helpful": true }` (or `false`). Stores `UP` / `DOWN` and audits the change.
 Response `{code:200,data:null}`.
 
+### `GET /api/qa/low-satisfaction?courseId=&page=1&size=10`
+
+`INSTRUCTOR` or `ADMIN` only (students get HTTP 403) — **CR-5A**. Returns a `PageResult` of the
+caller's low-satisfaction questions, i.e. `qa_log` rows whose `feedback` is `DOWN`, newest first.
+Each item has the same fields as a history item:
+`id, question, answerSource, answer, mode, courseId, courseName, passageCount, latencyMs,
+retrievalScore, feedback, createdAt`.
+
+`courseId` is optional. An instructor only sees logs whose course they own and receives HTTP 403
+when they pass a course owned by someone else. An admin sees all courses. This is the backend list
+behind the **Low-satisfaction** page:
+
+```json
+{
+  "list": [
+    { "id": 18, "question": "Explain round robin scheduling", "courseId": 1,
+      "courseName": "CS204 Data Structures & Operating Systems", "answerSource": "EXTRACTIVE",
+      "answer": "Based on the most relevant course material passages: ...", "feedback": "DOWN",
+      "createdAt": "2026-12-22 20:50:19" }
+  ],
+  "total": 1, "page": 1, "size": 10
+}
+```
+
+The one-click conversion is a UI flow: **Convert to FAQ** opens the FAQ editor with the log's
+course, question and previous answer prefilled; saving calls the regular `POST /api/faqs` endpoint
+below, so the resulting FAQ is an ordinary official FAQ and is audited. A `NONE` answer is left
+empty on purpose so the instructor writes the official answer.
+
 ### `GET /api/qa/chunks/{chunkId}`
 
 Any authenticated user who can read the chunk's document. Returns the complete stored chunk for the
@@ -431,6 +466,8 @@ to one course. Date filters are `yyyy-MM-dd`, inclusive.
                       { "answerSource": "NONE", "questionCount": 1 } ],
   "noResultRate": 0.0833,
   "faqHitRate": 0.25,
+  "lowSatisfactionCount": 1,
+  "lowSatisfactionRate": 0.0833,
   "medianLatencyMs": 7,
   "topQuestions": [ { "question": "Explain round robin scheduling", "normalizedQuestion": "explain round robin scheduling",
                        "questionCount": 3, "logId": 13 } ],
@@ -440,6 +477,8 @@ to one course. Date filters are `yyyy-MM-dd`, inclusive.
 ```
 
 - Rates are fractions in `[0,1]` (the UI formats them as percentages).
+- `lowSatisfactionCount` is the number of `feedback=DOWN` answers in the filtered scope;
+  `lowSatisfactionRate = lowSatisfactionCount / totalQuestions`.
 - Median latency is computed in SQL with window functions.
 - `pendingDocuments = UPLOADED + PARSING`.
 - Values are 0 / empty arrays when there is no data.

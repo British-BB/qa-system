@@ -55,6 +55,7 @@ configuration and always falls back to the extractive answer.
 | Manage FAQs | No | Own courses only | Any course |
 | View documents list / repository | No | Own uploads only | All + filters |
 | Course statistics | No | Own courses only | Global / any course |
+| Review low-satisfaction questions and convert them to FAQs | No | Own courses only | Any course |
 | Manage courses and accounts | No | No | Yes |
 | Demo sample indexing endpoint | No | No | Yes (demo profile only) |
 
@@ -191,7 +192,9 @@ This is deterministic: the same file and the same configuration always produce t
   (`\p{Punct}`, `。！？；，、：…`).
 - The raw trimmed question must be **2–200 characters**; otherwise HTTP 400 with a readable message.
   The normalised question must still contain at least 2 characters.
-- If `courseId` is supplied it must exist and be `ACTIVE`.
+- If `courseId` is supplied it must exist and be `ACTIVE`. It is passed to **both** the FAQ lookup
+  and the passage retrieval query, so the answer is strictly limited to that course's active FAQs and
+  documents (CR-5B). Without it, all active courses are searched.
 
 ### 8.2 Tokenizer
 
@@ -292,6 +295,17 @@ formula value. Ties break by `document_id`, then `chunk_id` for deterministic re
 - Feedback is accepted only from the owner of the log row, is stored as `UP`/`DOWN`, and is audited.
 - `GET /api/stats/queries/{logId}` lets an instructor reopen a top question's passages only when the
   log belongs to one of their courses; administrators can open any.
+- **CR-5A low-satisfaction queue**: `GET /api/qa/low-satisfaction` returns `feedback='DOWN'` logs,
+  newest first, with the same item shape as history plus course name and answer source. Instructors
+  only receive logs for courses they own (the optional `courseId` filter is ownership-checked); an
+  admin receives all courses. Students receive HTTP 403. The Low-satisfaction page shows the
+  question, previous answer, source and course; **Convert to FAQ** opens the existing FAQ editor with
+  course, question and previous answer prefilled (a `NONE` answer is left empty), and saving submits
+  the ordinary `POST /api/faqs` request. No parallel FAQ table or second FAQ path is created.
+- **CR-5B course scope**: the optional `courseId` on `/api/qa/ask` is enforced in both
+  `QaService.matchFaq` and the retrieval SQL (full-text and LIKE fallback). The Ask page shows the
+  active scope ("Searching only in ..."); FAQ answers also display their course. Scoped requests
+  never return a FAQ or passage from another course.
 
 ## 10. Statistics (all in SQL)
 
@@ -302,6 +316,8 @@ formula value. Ties break by `document_id`, then `chunk_id` for deterministic re
 - total questions, questions per day (`DATE_FORMAT` + `GROUP BY`);
 - answer-source distribution and the rates `noResultRate = NONE / total` and
   `faqHitRate = FAQ / total` (0 when there are no questions);
+- low-satisfaction count (`feedback='DOWN'` in the same scope/date filter) and
+  `lowSatisfactionRate = lowSatisfactionCount / totalQuestions` (CR-5A);
 - median latency with MySQL window functions:
   `AVG(latency_ms)` over the two middle rows of `ROW_NUMBER() OVER (ORDER BY latency_ms)` with
   `COUNT(*) OVER ()`;
@@ -376,4 +392,18 @@ with the query log columns.
   control, feedback and statistics.
 - Browser checks of every source action (file at `#page=N`, full-chunk drawer) for at least three
   different questions.
+- CR-5B isolation checks: ACID with a CS301 scope returns the CS301 FAQ, while ACID with a CS204
+  scope returns no result; a CS301-scoped "stack" question never cites CS204 documents.
+- CR-5A browser flow: a student marks an answer **Not helpful**, instructor1 sees only their own
+  course's row, the prefilled Convert-to-FAQ dialog creates an official FAQ, and the FAQ appears in
+  the FAQ table; student and cross-instructor access is rejected.
 - The exact commands and observed outputs are recorded in [`test-evidence.md`](test-evidence.md).
+
+## 15. Mid-term change request traceability (Topic 5)
+
+| Change | Acceptance point | Implementation | Verification |
+| --- | --- | --- | --- |
+| **CR-5A** Helpful / Not helpful feedback + instructor low-satisfaction list + one-click FAQ conversion | `qa_log` feedback field | `qa_log.feedback` (`UP`/`DOWN`/NULL) already existed in `01_schema.sql`; student feedback endpoint sets and audits it | API test: student can mark answers not helpful; row appears in instructor queue |
+| | Backend statistic/filter | `GET /api/qa/low-satisfaction` (role-checked, course-scoped, paginated); overview fields `lowSatisfactionCount` / `lowSatisfactionRate` | API test: instructor1/instructor2 isolation, admin scope, student 403; overview count/rate match |
+| | One-click conversion to FAQ with prefilled form | New **Low-satisfaction** instructor/admin page; **Convert to FAQ** opens the FAQ editor prefilled with course/question/answer; save calls `POST /api/faqs` | Browser test: prefill verified, FAQ created in CS204 and visible in FAQ table; no console errors |
+| **CR-5B** Course-scoped filtering | Select a course and retrieve only that course's chunks and FAQs | `QaService.ask` validates the active course; `matchFaq` adds `faq.course_id` condition; retrieval full-text/LIKE SQL adds `course_id`; Ask page scope hint | API and browser tests: CS301 ACID FAQ only with CS301 scope; CS204 ACID returns NONE; CS301 stack query cites no CS204 documents |

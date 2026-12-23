@@ -418,6 +418,8 @@ operations through `AuditService`.
 | 12 | Default extractive; bad-key LLM gives `LLM_FALLBACK` and an answer | Passed (section 15) |
 | 13 | `mvn -q -DskipTests compile` and `npm run build` pass | Passed (section 1) |
 | 14 | 200-page PDF upload returns fast and the UI polls | Passed (section 11; upload 129 ms, status PARSING) |
+| 15 | CR-5A: student feedback, scoped instructor low-satisfaction list, prefilled FAQ conversion, not-helpful statistics | Passed (section 20) |
+| 16 | CR-5B: course-scoped FAQ and passage retrieval; no cross-course leakage | Passed (section 20) |
 
 ## 19. Reproducing these checks
 
@@ -428,3 +430,76 @@ operations through `AuditService`.
    statistics and export checks.
 4. For the browser checks, sign in through the UI and inspect every source's full chunk and
    "View in document" link for a few questions; the screenshots above show the expected rendering.
+
+## 20. Mid-term change request verification (CR-5A / CR-5B)
+
+Run on 22 December 2026 after adding the low-satisfaction reviewer workflow and the course-scope
+UI/verification. The requirements, acceptance matrix and full test output are in
+[`change-request.md`](change-request.md).
+
+**Builds**
+
+```text
+backend: mvn -s ../.tools/maven-settings.xml -o -q -DskipTests package -> exit 0
+frontend: npm run build -> exit 0 (Vite 5.4.21, 12.73 s)
+```
+
+**API checks** (18/18 passed; script in the workspace `.tools/test_cr5.mjs`)
+
+```text
+PASS CR-5B: ACID with CS301 scope returns the CS301 FAQ
+PASS CR-5B: ACID with CS204 scope never returns CS301 FAQ/passages | source=NONE, passages=0
+PASS CR-5B: stack question with CS301 scope never cites CS204 documents | source=NONE, passages=0
+PASS CR-5A: students cannot use the low-satisfaction review endpoint | HTTP 403
+PASS CR-5A: instructor1 sees the low-satisfaction question from their course
+PASS CR-5A: instructor1 cannot see the other instructor course question
+PASS CR-5A: instructor1 cannot filter another instructor course | HTTP 403
+PASS CR-5A: instructor2 sees their own course question
+PASS CR-5A: admin sees low-satisfaction questions from both courses
+PASS CR-5A: overview exposes not-helpful count for the course | count=1, listCount=1, totalQuestions=7
+PASS CR-5A: overview exposes not-helpful rate consistent with count | rate=0.1429
+```
+
+Representative requests:
+
+```bash
+# Student feedback (owner only) -> stores DOWN and audits it
+curl -s -X POST http://localhost:8080/api/qa/18/feedback \
+  -H "Authorization: Bearer <STUDENT1_TOKEN>" -H "Content-Type: application/json" \
+  -d '{"helpful":false}'
+
+# Instructor low-satisfaction queue -> 200; CS204 row only
+curl -s "http://localhost:8080/api/qa/low-satisfaction?page=1&size=10" \
+  -H "Authorization: Bearer <INSTRUCTOR1_TOKEN>"
+
+# Student on the instructor queue -> HTTP 403
+curl -i http://localhost:8080/api/qa/low-satisfaction \
+  -H "Authorization: Bearer <STUDENT1_TOKEN>"
+
+# Course scoping: CS301 FAQ is returned only under CS301; CS204 returns NONE
+curl -s -X POST http://localhost:8080/api/qa/ask \
+  -H "Authorization: Bearer <STUDENT1_TOKEN>" -H "Content-Type: application/json" \
+  -d '{"question":"What is ACID?","courseId":2}'
+curl -s -X POST http://localhost:8080/api/qa/ask \
+  -H "Authorization: Bearer <STUDENT1_TOKEN>" -H "Content-Type: application/json" \
+  -d '{"question":"What is ACID?","courseId":1}'
+```
+
+**Browser checks** (19/19 passed, zero console errors; headless Chrome via Playwright)
+
+- Instructor1 opens **Low-satisfaction**, sees the CS204 row with its **Not helpful** tag, and
+  opens **Convert to FAQ**; the question, the 1004-character previous answer and CS204 are
+  prefilled. Creating the FAQ succeeds; it appears in the FAQ table under CS204 with the edited
+  official answer.
+- The Statistics page renders **Not-helpful ratings · 12.5%** for instructor1's courses.
+- Students do not see the Low-satisfaction menu.
+- Student1 sees the all-course scope by default. Selecting CS301 shows the scope line and returns
+  the CS301 ACID FAQ; selecting CS204 for the same question returns **No result** with zero
+  passages.
+- Screenshots: [`15-cr5-low-satisfaction.png`](../report/screenshots/15-cr5-low-satisfaction.png),
+  [`16-cr5-convert-dialog.png`](../report/screenshots/16-cr5-convert-dialog.png),
+  [`17-cr5-faq-created.png`](../report/screenshots/17-cr5-faq-created.png),
+  [`18-cr5-ask-scope.png`](../report/screenshots/18-cr5-ask-scope.png),
+  [`19-cr5-ask-scoped-none.png`](../report/screenshots/19-cr5-ask-scoped-none.png),
+  [`20-cr5-stats.png`](../report/screenshots/20-cr5-stats.png),
+  [`21-cr5-admin-stats.png`](../report/screenshots/21-cr5-admin-stats.png).

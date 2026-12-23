@@ -25,7 +25,7 @@ LLM can be switched on in configuration and falls back to the extractive answer 
 | Retrieval | MySQL 8 `ngram` full-text candidates → LIKE fallback only on zero hits → Java rerank with the fixed `0.55 / 0.30 / 0.15` formula → top 5 |
 | Answering | FAQ first (exact normalised match, then keyword coverage ≥ 0.6 with ≥ 3 terms) → extractive answer with `[1] [2]` markers → optional LLM with `LLM_FALLBACK` |
 | Citation UI | Document title, course, page, heading, score, escaped/highlighted snippet, "View in document" (`#page=N`), full-chunk drawer, thumbs up/down |
-| Instructor console | My materials (upload/progress, polling every 2 s, re-index, chunk inspector, download, delete, visibility), FAQ CRUD, course statistics |
+| Instructor console | My materials (upload/progress, polling every 2 s, re-index, chunk inspector, download, delete, visibility), FAQ CRUD, **Low-satisfaction queue with prefilled Convert-to-FAQ**, course statistics |
 | Admin console | Courses, users & roles, repository-wide documents, visibility moderation, global statistics, Excel export of the query log |
 | Audit | Every state change writes `sys_audit_log` with before/after JSON |
 | No extra infrastructure | MySQL 8 is the only external service. No Redis, Elasticsearch, vector database, Docker or message queue. |
@@ -43,10 +43,11 @@ qa-system/
   docs/
     api.md                     # every endpoint with request / response examples
     design.md                  # ER diagram, chunking strategy, ranking formula, flows
+    change-request.md          # mid-term CR-5A / CR-5B traceability and verification
     test-evidence.md           # real verification commands and outputs
   report/
     Project_Report.docx        # final project report (requirements, design, tests, AI log)
-    Defense_Slides.pptx        # 16-slide defense deck
+    Defense_Slides.pptx        # 18-slide defense deck
     screenshots/               # UI screenshots used in the report and slides
   samples/
     data-structures-stack.md
@@ -162,12 +163,14 @@ Open <http://localhost:5173> (Vite proxies `/api` to `http://localhost:8080`).
 
 1. Sign in as `student1` / `student123`.
 2. Open **Ask a question**, choose a course or leave **All courses**, and ask for example
-   `Explain round robin scheduling` or `什么是 3NF？`.
+   `Explain round robin scheduling` or `什么是 3NF？`. The scope line under the selector confirms
+   whether the whole repository, or only the selected course, is searched.
 3. Check the **Sources** list: document title, course, page, heading, score, highlighted snippet.
    **View in document** opens the PDF/TXT inline at `#page=N`; **Show full chunk** opens the stored
    chunk text.
 4. Sign in as `instructor1` / `instructor123` to upload materials, watch indexing, inspect chunks,
-   maintain FAQs and see statistics.
+   maintain FAQs, open **Low-satisfaction** to review "Not helpful" questions and convert one into
+   an FAQ with the prefilled form, and see statistics.
 
 ## Configuration
 
@@ -231,6 +234,26 @@ question -> normalise -> FAQ exact / keyword -> else
 - **Chunking** is deterministic and described in `docs/design.md`; chunks store clean text only.
 - **Audit**: upload, indexing state changes, re-index, delete, visibility, FAQ CRUD, user and
   course changes, password changes/resets and feedback all write `sys_audit_log`.
+
+## Mid-term change request (CR-5A / CR-5B)
+
+The course mid-term change request added two linked features for Topic 5:
+
+- **CR-5A — feedback loop.** Every student answer can be rated **Helpful** / **Not helpful**; the
+  rating is stored in `qa_log.feedback` (audited). Instructors and administrators get a
+  **Low-satisfaction** page with the questions marked not helpful, scoped to their courses. The
+  **Convert to FAQ** action opens the FAQ editor with the course, question and previous answer
+  prefilled; saving inserts a regular official FAQ, so the next identical/related student question
+  gets it verbatim before passage retrieval. The **Statistics** page also shows the not-helpful
+  count and rate.
+- **CR-5B — course-scoped filtering.** Students can choose a course in **Ask a question**. The
+  selected `courseId` is enforced in both FAQ matching and passage retrieval SQL, so no FAQ or
+  passage from another course can be returned. The UI shows the active scope under the selector, and
+  scoped FAQ results display the FAQ's course.
+
+Notable existing schema: `qa_log.feedback` was already present in `sql/01_schema.sql`, so no
+migration was needed for CR-5A. The full acceptance matrix, test commands and evidence are in
+[`docs/change-request.md`](docs/change-request.md).
 
 ## API
 
@@ -323,6 +346,7 @@ curl -s -X POST http://localhost:8080/api/qa/ask \
 
 - [`docs/design.md`](docs/design.md) — ER diagram, flows, chunking and ranking details
 - [`docs/api.md`](docs/api.md) — endpoint reference with examples
+- [`docs/change-request.md`](docs/change-request.md) — CR-5A / CR-5B acceptance matrix and evidence
 - [`docs/test-evidence.md`](docs/test-evidence.md) — commands and observed outputs
 - [`report/Project_Report.docx`](report/Project_Report.docx) — final project report
 - [`report/Defense_Slides.pptx`](report/Defense_Slides.pptx) — defense presentation
