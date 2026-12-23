@@ -19,6 +19,8 @@ public class StatsOverviewVO {
     private List<SourceCountVO> answerSources = new ArrayList<>();
     private double noResultRate;
     private double faqHitRate;
+    private long lowSatisfactionCount;
+    private double lowSatisfactionRate;
     private long medianLatencyMs;
 
     private List<TopQuestionVO> topQuestions = new ArrayList<>();

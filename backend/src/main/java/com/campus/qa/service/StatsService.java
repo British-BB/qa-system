@@ -2,6 +2,7 @@ package com.campus.qa.service;
 
 import com.campus.qa.common.BizException;
 import com.campus.qa.common.DocStatus;
+import com.campus.qa.common.Feedback;
 import com.campus.qa.common.LoginUser;
 import com.campus.qa.entity.Course;
 import com.campus.qa.mapper.CourseDocumentMapper;
@@ -93,6 +94,11 @@ public class StatsService {
         }
         vo.setFaqHitRate(rate(faqCount, totalQuestions));
         vo.setNoResultRate(rate(noneCount, totalQuestions));
+
+        long lowSatisfaction = qaLogMapper.countByFeedback(
+                scope.ownerId(), courseId, from, to, Feedback.DOWN.name());
+        vo.setLowSatisfactionCount(lowSatisfaction);
+        vo.setLowSatisfactionRate(rate(lowSatisfaction, totalQuestions));
 
         Double median = qaLogMapper.selectMedianLatency(scope.ownerId(), courseId, from, to);
         vo.setMedianLatencyMs(median == null ? 0L : Math.round(median));

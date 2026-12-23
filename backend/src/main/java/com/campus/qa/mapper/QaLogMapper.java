@@ -31,6 +31,28 @@ public interface QaLogMapper extends BaseMapper<QaLog> {
             """)
     IPage<QaHistoryItemVO> selectHistoryPage(Page<QaHistoryItemVO> page, @Param("userId") Long userId);
 
+    /**
+     * CR-5A: questions that students explicitly rated "Not helpful". Instructors are scoped to
+     * courses they own; administrators (ownerId null) see every course.
+     */
+    @Select("""
+            <script>
+            SELECT l.id, l.question, l.answer_text AS answer, l.answer_source, l.mode, l.course_id,
+                   co.name AS course_name, l.passage_count, l.latency_ms, l.retrieval_score,
+                   l.feedback, l.created_at
+            FROM qa_log l
+            LEFT JOIN course co ON co.id = l.course_id
+            WHERE l.feedback = #{feedback}
+              <if test="ownerId != null">AND co.owner_id = #{ownerId}</if>
+              <if test="courseId != null">AND l.course_id = #{courseId}</if>
+            ORDER BY l.created_at DESC, l.id DESC
+            </script>
+            """)
+    IPage<QaHistoryItemVO> selectLowSatisfactionPage(Page<QaHistoryItemVO> page,
+                                                     @Param("ownerId") Long ownerId,
+                                                     @Param("courseId") Long courseId,
+                                                     @Param("feedback") String feedback);
+
     // ---------------------------------------------------------------- statistics
 
     @Select("""
@@ -50,6 +72,25 @@ public interface QaLogMapper extends BaseMapper<QaLog> {
                         @Param("courseId") Long courseId,
                         @Param("from") LocalDateTime from,
                         @Param("to") LocalDateTime to);
+
+    @Select("""
+            <script>
+            SELECT COUNT(*)
+            FROM qa_log l
+            LEFT JOIN course co ON co.id = l.course_id
+            WHERE 1 = 1
+              <if test="ownerId != null">AND co.owner_id = #{ownerId}</if>
+              <if test="courseId != null">AND l.course_id = #{courseId}</if>
+              <if test="from != null">AND l.created_at &gt;= #{from}</if>
+              <if test="to != null">AND l.created_at &lt; #{to}</if>
+              AND l.feedback = #{feedback}
+            </script>
+            """)
+    long countByFeedback(@Param("ownerId") Long ownerId,
+                         @Param("courseId") Long courseId,
+                         @Param("from") LocalDateTime from,
+                         @Param("to") LocalDateTime to,
+                         @Param("feedback") String feedback);
 
     @Select("""
             <script>

@@ -189,6 +189,30 @@ public class QaService {
         return PageResult.of(result);
     }
 
+    /**
+     * CR-5A: instructors review questions students marked "Not helpful" and convert them
+     * into FAQs. Instructors only see logs for courses they own; admins see all courses.
+     */
+    public PageResult<QaHistoryItemVO> lowSatisfaction(int page, int size, Long courseId, LoginUser actor) {
+        if (!actor.isInstructor() && !actor.isAdmin()) {
+            throw BizException.forbidden("Only instructors and administrators can view low-satisfaction questions.");
+        }
+        Long ownerScope = actor.isAdmin() ? null : actor.id();
+        if (courseId != null) {
+            Course course = courseMapper.selectById(courseId);
+            if (course == null) {
+                throw BizException.notFound("Course not found.");
+            }
+            if (ownerScope != null && !course.getOwnerId().equals(ownerScope)) {
+                throw BizException.forbidden("You can only view low-satisfaction questions for your own courses.");
+            }
+        }
+        IPage<QaHistoryItemVO> result = qaLogMapper.selectLowSatisfactionPage(
+                new Page<>(Math.max(1, page), Math.min(Math.max(1, size), 100)),
+                ownerScope, courseId, Feedback.DOWN.name());
+        return PageResult.of(result);
+    }
+
     public QaHistoryDetailVO detail(Long logId, LoginUser actor) {
         QaLog logRow = requireLog(logId);
         if (!logRow.getUserId().equals(actor.id()) && !actor.isAdmin()) {

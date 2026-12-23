@@ -2,9 +2,11 @@ package com.campus.qa.controller;
 
 import com.campus.qa.common.PageResult;
 import com.campus.qa.common.R;
+import com.campus.qa.common.Role;
 import com.campus.qa.common.UserContext;
 import com.campus.qa.dto.AskRequest;
 import com.campus.qa.dto.FeedbackRequest;
+import com.campus.qa.security.RequireRole;
 import com.campus.qa.service.DocumentService;
 import com.campus.qa.service.QaService;
 import com.campus.qa.vo.AskResponseVO;
@@ -37,6 +39,15 @@ public class QaController {
     public R<PageResult<QaHistoryItemVO>> history(@RequestParam(defaultValue = "1") int page,
                                                   @RequestParam(defaultValue = "10") int size) {
         return R.ok(qaService.history(page, size, UserContext.require()));
+    }
+
+    /** CR-5A: instructor/admin review queue of questions rated "Not helpful". */
+    @GetMapping("/low-satisfaction")
+    @RequireRole({Role.INSTRUCTOR, Role.ADMIN})
+    public R<PageResult<QaHistoryItemVO>> lowSatisfaction(@RequestParam(defaultValue = "1") int page,
+                                                          @RequestParam(defaultValue = "10") int size,
+                                                          @RequestParam(required = false) Long courseId) {
+        return R.ok(qaService.lowSatisfaction(page, size, courseId, UserContext.require()));
     }
 
     @GetMapping("/history/{logId}")
