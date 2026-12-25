@@ -22,6 +22,7 @@
         @keydown.enter="onEnter"
       />
       <div class="ask-row">
+        <!-- CR-5B (mid-term change): optional course scope; the selected id is sent as courseId. -->
         <el-select v-model="courseId" placeholder="All courses (whole repository)" clearable class="course-select">
           <el-option v-for="course in courses" :key="course.id" :label="course.name" :value="course.id" />
         </el-select>

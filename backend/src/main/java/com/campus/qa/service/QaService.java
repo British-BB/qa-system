@@ -100,6 +100,8 @@ public class QaService {
         String mode = resolveMode();
         List<String> terms = tokenizer.tokenize(normalized);
 
+        // CR-5B (mid-term change): the optional course scope is applied to the FAQ lookup
+        // and to the retrieval call below; when absent the visible repository is searched.
         FaqMatch faqMatch = matchFaq(normalized, terms, courseId);
         if (faqMatch != null) {
             Faq faq = faqMatch.faq();

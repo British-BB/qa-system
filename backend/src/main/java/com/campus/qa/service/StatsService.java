@@ -95,6 +95,7 @@ public class StatsService {
         vo.setFaqHitRate(rate(faqCount, totalQuestions));
         vo.setNoResultRate(rate(noneCount, totalQuestions));
 
+        // CR-5A (mid-term change): not-helpful count and rate use the same owner/course/date scope.
         long lowSatisfaction = qaLogMapper.countByFeedback(
                 scope.ownerId(), courseId, from, to, Feedback.DOWN.name());
         vo.setLowSatisfactionCount(lowSatisfaction);

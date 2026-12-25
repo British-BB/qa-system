@@ -38,6 +38,7 @@
       No matching passage was found in the course materials. Try different keywords or another course.
     </div>
 
+    <!-- CR-5A (mid-term change): Helpful / Not helpful feedback on every answer. -->
     <div v-if="canFeedback" class="result-footer">
       <span class="footer-label">Was this answer helpful?</span>
       <el-button

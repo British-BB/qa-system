@@ -32,6 +32,7 @@ public interface DocChunkMapper extends BaseMapper<DocChunk> {
     /**
      * Step 1 of retrieval: MySQL ngram full-text candidates, scoped to INDEXED documents.
      * A private document is visible to its uploader and to an administrator (viewAllPrivate = 1).
+     * CR-5B (mid-term change): the courseId clause here and in Step 2 keep retrieval inside one course.
      */
     @Select("""
             <script>
